@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puzzles</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            max-width: 600px;
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2d3748;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .progress-bar {
+            background: #1a202c;
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #48bb78, #38a169);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .stage {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .stage.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .puzzle-text {
+            line-height: 1.8;
+            margin-bottom: 20px;
+            color: #4a5568;
+        }
+
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            margin-bottom: 15px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .cipher-box {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 4px;
+            border-left: 4px solid #667eea;
+            margin: 20px 0;
+            font-size: 1.2em;
+            letter-spacing: 3px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .hint {
+            background: #fffaf0;
+            border-left: 4px solid #ed8936;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .hint.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .message.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+            display: block;
+        }
+
+        .message.error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #fc8181;
+            display: block;
+        }
+
+        .sliding-puzzle {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 20px auto;
+            max-width: 320px;
+            background: #2d3748;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .tile {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .tile:hover:not(.empty) {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+
+        .tile.empty {
+            background: transparent;
+            box-shadow: none;
+            cursor: default;
+        }
+
+        .moves-counter {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 1.1em;
+            color: #4a5568;
+        }
+
+        .completion {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .completion h2 {
+            color: #48bb78;
+            font-size: 2em;
+            border: none;
+        }
+
+        .confetti {
+            font-size: 3em;
+            margin: 20px 0;
+        }
+
+        .final-message {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Some puzzles for you.</h1>
+            <p>Solve the challenges to progress (Try to avoid googling for funsies)</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Stage 0: Welcome -->
+            <div class="stage active" id="stage0">
+                <h2>Hullo Taisei</h2>
+                <p class="puzzle-text">
+                    I have compiled a series of puzzles for you. Some will take place in real life, while some will take place in the real world, with puzzles you must complete.
+                </p>
+                <p class="puzzle-text">
+                    To begin, answer this simple question:
+                </p>
+                <p class="puzzle-text" style="font-style: italic; color: #667eea;">
+                    "I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?"
+                </p>
+                <input type="text" id="answer0" placeholder="Enter your answer...">
+                <button onclick="checkAnswer(0, 'echo')">Submit</button>
+                <button onclick="showHint(0)">Hint</button>
+                <div class="hint" id="hint0">
+                    This is what I do to talk to my friend in the canyons.
+                </div>
+                <div class="message" id="message0"></div>
+            </div>
+
+            <!-- Stage 1: Caesar Cipher -->
+            <div class="stage" id="stage1">
+                <h2>Stage 1: The Cipher</h2>
+                <p class="puzzle-text">
+                    CEASAR CYPHER BABEEEEE!
+                </p>
+                <div class="cipher-box">
+                    WKLV LV WRR HDVB
+                </div>
+                <p class="puzzle-text">
+                    Decode the message and enter the shift number (how many positions each letter moved. And don't add the unscrambled itself.).
+                </p>
+                <input type="text" id="answer1" placeholder="Enter shift number...">
+                <button onclick="checkAnswer(1, '3')">Submit</button>
+                <button onclick="showHint(1)">Hint</button>
+                <div class="hint" id="hint1">
+                    Try shifting each letter backwards through the alphabet. The message says "THIS IS TOO EASY"
+                </div>
+                <div class="message" id="message1"></div>
+            </div>
+
+            <!-- Stage 2: Pattern Recognition -->
+            <div class="stage" id="stage2">
+                <h2>Stage 2: The Numeros</h2>
+                <p class="puzzle-text">
+                    What comes next in this sequence?
+                </p>
+                <p class="puzzle-text" style="text-align: center; font-size: 1.3em; margin: 30px 0;">
+                    2, 3, 5, 7, 11, 13, 17, 19, 23, __
+                </p>
+                <input type="text" id="answer2" placeholder="Enter the next number...">
+                <button onclick="checkAnswer(2, '29')">Submit</button>
+                <button onclick="showHint(2)">Hint</button>
+                <div class="hint" id="hint2">
+                    These numbers are special, and hard to divide.
+                </div>
+                <div class="message" id="message2"></div>
+            </div>
+
+            <!-- Stage 3: Real World Challenge -->
+            <div class="stage" id="stage3">
+                <h2>Stage 3: The Search</h2>
+                <p class="puzzle-text">
+                    Somewhere on youtube there is a video.
+                </p>
+                <p class="puzzle-text" style="background: #f7fafc; padding: 20px; border-radius: 4px;">
+                    <strong>The video has:</strong><br><br>
+                    The video contains a comment by my youtube account, @JustDoThing-YT. The video is animated. The video has these tags:<br><br>
+                    #gamedev #gamedevelopment #gamedesign #gamedev #gamedevelopment #gamedesign #godotengine #sologamedev. Enter the comment below.
+                </p>
+                <input type="text" id="answer3" placeholder="What is the comment? (This one is hard. Good luck!)">
+                <button onclick="checkAnswer(3, 'atticus finch')">Submit</button>
+                <button onclick="showHint(3)">Hint</button>
+                <div class="hint" id="hint3">
+                    The video is by Nameshift, is is about incremental games.
+                </div>
+                <div class="message" id="message3"></div>
+            </div>
+
+            <!-- Stage 4: Sliding Tile Puzzle -->
+            <div class="stage" id="stage4">
+                <h2>Stage 4: The Sliding Puzzle</h2>
+                <p class="puzzle-text">
+                    Arrange the tiles in order from 1 to 8. Click a tile next to the empty space to slide it:
+                </p>
+                <div class="sliding-puzzle" id="slidingPuzzle"></div>
+                <div class="moves-counter">Moves: <span id="moveCount">0</span></div>
+                <button onclick="shufflePuzzle()">Shuffle Again</button>
+                <button onclick="showHint(4)">Hint</button>
+                <div class="hint" id="hint4">
+                    Start by getting 1 and 2 in the correct positions in the top row, then work on 3 in the second row, and continue from there.
+                </div>
+                <div class="message" id="message4"></div>
+            </div>
+
+            <!-- Stage 5: Riddle -->
+            <div class="stage" id="stage5">
+                <h2>Stage 5: The Final Riddle</h2>
+                <p class="puzzle-text">
+                    This one is also hard. Research required:
+                </p>
+                <p class="puzzle-text" style="font-style: italic; color: #667eea; font-size: 1.1em; margin: 30px 0;">
+                    There is a streamer who does TOTK and BOTW content. His goal was to avoid Kingdom of Hearts (Game). What was the secret word?
+                </p>
+                <input type="text" id="answer5" placeholder="Enter your answer...">
+                <button onclick="checkAnswer(5, 'gubernatorial')">Submit</button>
+                <button onclick="showHint(5)">Hint</button>
+                <div class="hint" id="hint5">
+                    Pointcrow
+                </div>
+                <div class="message" id="message5"></div>
+            </div>
+
+            <!-- Completion Stage -->
+            <div class="stage" id="stage6">
+                <div class="completion">
+                    <div class="confetti">🎉 🎊 🎈 YAYYY</div>
+                    <h2>Congratulations!</h2>
+                    <p class="puzzle-text">
+                        You've completed all the challenges!
+                    </p>
+                    <div class="final-message">
+                        <h3 style="margin-bottom: 15px;">I am mildly proud of you!</h3>
+                        <p>You have successfully shown actual skill. Good job.</p>
+                        <p style="margin-top: 15px; font-size: 0.9em; opacity: 0.9;">
+                            (I'll make more if you text me the word "Gubernatorial")
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStage = 0;
+        const totalStages = 6;
+        let tiles = [];
+        let emptyIndex = 8;
+        let moveCount = 0;
+
+        function updateProgress() {
+            const progress = (currentStage / totalStages) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showStage(stageNum) {
+            document.querySelectorAll('.stage').forEach(stage => {
+                stage.classList.remove('active');
+            });
+            document.getElementById('stage' + stageNum).classList.add('active');
+            currentStage = stageNum;
+            updateProgress();
+            
+            // Initialize sliding puzzle when reaching stage 4
+            if (stageNum === 4) {
+                initSlidingPuzzle();
+            }
+        }
+
+        function showHint(stageNum) {
+            document.getElementById('hint' + stageNum).classList.add('show');
+        }
+
+        function showMessage(stageNum, text, isSuccess) {
+            const messageEl = document.getElementById('message' + stageNum);
+            messageEl.textContent = text;
+            messageEl.className = 'message ' + (isSuccess ? 'success' : 'error');
+            
+            if (isSuccess) {
+                setTimeout(() => {
+                    showStage(stageNum + 1);
+                }, 1500);
+            } else {
+                setTimeout(() => {
+                    messageEl.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        function checkAnswer(stageNum, correctAnswer) {
+            const userAnswer = document.getElementById('answer' + stageNum).value.toLowerCase().trim();
+            
+            if (userAnswer === correctAnswer.toLowerCase()) {
+                showMessage(stageNum, '✓ Correct! Moving to next stage...', true);
+            } else {
+                showMessage(stageNum, '✗ Not quite right. Try again!', false);
+            }
+        }
+
+        // Sliding Puzzle Functions
+        function initSlidingPuzzle() {
+            tiles = [1, 2, 3, 4, 5, 6, 7, 8, 0]; // 0 represents empty
+            emptyIndex = 8;
+            moveCount = 0;
+            document.getElementById('moveCount').textContent = moveCount;
+            shufflePuzzle();
+        }
+
+        function renderPuzzle() {
+            const puzzleContainer = document.getElementById('slidingPuzzle');
+            puzzleContainer.innerHTML = '';
+            
+            tiles.forEach((tile, index) => {
+                const tileElement = document.createElement('div');
+                tileElement.className = tile === 0 ? 'tile empty' : 'tile';
+                tileElement.textContent = tile === 0 ? '' : tile;
+                tileElement.onclick = () => moveTile(index);
+                puzzleContainer.appendChild(tileElement);
+            });
+        }
+
+        function moveTile(index) {
+            const row = Math.floor(index / 3);
+            const col = index % 3;
+            const emptyRow = Math.floor(emptyIndex / 3);
+            const emptyCol = emptyIndex % 3;
+            
+            // Check if tile is adjacent to empty space
+            if ((Math.abs(row - emptyRow) === 1 && col === emptyCol) ||
+                (Math.abs(col - emptyCol) === 1 && row === emptyRow)) {
+                
+                // Swap tiles
+                [tiles[index], tiles[emptyIndex]] = [tiles[emptyIndex], tiles[index]];
+                emptyIndex = index;
+                moveCount++;
+                document.getElementById('moveCount').textContent = moveCount;
+                renderPuzzle();
+                
+                // Check if puzzle is solved
+                if (isPuzzleSolved()) {
+                    setTimeout(() => {
+                        showMessage(4, '✓ Puzzle solved! Moving to next stage...', true);
+                    }, 300);
+                }
+            }
+        }
+
+        function isPuzzleSolved() {
+            for (let i = 0; i < 8; i++) {
+                if (tiles[i] !== i + 1) return false;
+            }
+            return tiles[8] === 0;
+        }
+
+        function shufflePuzzle() {
+            // Perform random valid moves to ensure solvability
+            for (let i = 0; i < 100; i++) {
+                const validMoves = getValidMoves();
+                const randomMove = validMoves[Math.floor(Math.random() * validMoves.length)];
+                [tiles[randomMove], tiles[emptyIndex]] = [tiles[emptyIndex], tiles[randomMove]];
+                emptyIndex = randomMove;
+            }
+            moveCount = 0;
+            document.getElementById('moveCount').textContent = moveCount;
+            renderPuzzle();
+        }
+
+        function getValidMoves() {
+            const moves = [];
+            const row = Math.floor(emptyIndex / 3);
+            const col = emptyIndex % 3;
+            
+            if (row > 0) moves.push(emptyIndex - 3); // Up
+            if (row < 2) moves.push(emptyIndex + 3); // Down
+            if (col > 0) moves.push(emptyIndex - 1); // Left
+            if (col < 2) moves.push(emptyIndex + 1); // Right
+            
+            return moves;
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>
